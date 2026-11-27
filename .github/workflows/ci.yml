@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+      - name: Run kaggle-prior-art unit tests
+        run: pytest -v kaggle-prior-art/tests
+      - name: Verify Python scripts compile cleanly across all skills
+        run: |
+          python -m py_compile kaggle-prior-art/scripts/*.py ai-daily/scripts/*.py daily-paper/scripts/*.py
+          python kaggle-prior-art/scripts/meta_kaggle_search.py --help > /dev/null
+          python kaggle-prior-art/scripts/github_check.py --help > /dev/null
